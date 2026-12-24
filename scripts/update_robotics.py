@@ -99,18 +99,12 @@ def _extract_flow(item: dict):
 
     for k in ("north_flow_5d", "southNet", "south_net", "northbound_net", "flow5", "flow_5"):
         if k in item and item[k] is not None:
-            if k in ("southNet", "south_net", "northbound_net"):
-                f5 = _to_millions(item[k])
-            else:
-                f5 = _to_float(item[k])
+            f5 = _to_millions(item[k]) if k in ("southNet", "south_net", "northbound_net") else _to_float(item[k])
             break
 
     for k in ("foreign_flow_5d", "instNet", "inst_net", "institution_net", "flow20", "flow_20"):
         if k in item and item[k] is not None:
-            if k in ("instNet", "inst_net", "institution_net"):
-                f20 = _to_millions(item[k])
-            else:
-                f20 = _to_float(item[k])
+            f20 = _to_millions(item[k]) if k in ("instNet", "inst_net", "institution_net") else _to_float(item[k])
             break
 
     return f5, f20
@@ -154,13 +148,7 @@ def fetch_flow_map() -> dict:
         for rec in _collect_records(data):
             if not isinstance(rec, dict):
                 continue
-            c4 = _norm4(
-                rec.get("code_4")
-                or rec.get("code_5")
-                or rec.get("code")
-                or rec.get("ticker")
-                or rec.get("symbol")
-            )
+            c4 = _norm4(rec.get("code_4") or rec.get("code_5") or rec.get("code") or rec.get("ticker") or rec.get("symbol"))
             if not c4:
                 continue
             f5, f20 = _extract_flow(rec)
@@ -213,6 +201,39 @@ def download_hk_history(c4: str):
         except Exception:
             continue
     return None, candidates[0]
+
+
+def download_benchmark_close(ticker="^HSI"):
+    try:
+        df = yf.download(
+            ticker,
+            period="18mo",
+            interval="1d",
+            auto_adjust=True,
+            progress=False,
+            threads=False,
+            group_by="column",
+        )
+        if df is None or df.empty:
+            return None
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.get_level_values(0)
+        return df["Close"].dropna().astype(float)
+    except Exception:
+        return None
+
+
+def calc_rs_50d(close: pd.Series, bench_close: pd.Series, period: int = 50):
+    if bench_close is None or len(close) <= period or len(bench_close) <= period:
+        return None
+    aligned = pd.concat([close.rename("base"), bench_close.rename("bench")], axis=1).dropna()
+    if len(aligned) <= period:
+        return None
+    base_ret = aligned["base"].iloc[-1] / aligned["base"].iloc[-1 - period]
+    bench_ret = aligned["bench"].iloc[-1] / aligned["bench"].iloc[-1 - period]
+    if bench_ret == 0:
+        return None
+    return round(((base_ret / bench_ret) - 1.0) * 100.0, 2)
 
 
 def calc_stage2_vcp(close: pd.Series, high: pd.Series, low: pd.Series, vol: pd.Series):
@@ -315,6 +336,7 @@ def main():
 
     flow_map = fetch_flow_map()
     fallback_map = fetch_fallback_stock_map()
+    bench_close = download_benchmark_close("^HSI")
     rows = []
     matched = 0
     yf_ok = 0
@@ -345,6 +367,7 @@ def main():
 
             sata, bias20, vratio, bo20, signal = calc_sata(close, vol)
             stage2, vcp, vcp_pct = calc_stage2_vcp(close, high, low, vol)
+            rs_50d = calc_rs_50d(close, bench_close, 50)
 
             rows.append({
                 "code_4": c4,
@@ -359,6 +382,7 @@ def main():
                 "chg_20d": round(chg_20d, 2) if chg_20d is not None else None,
                 "ma20_bias": bias20,
                 "vol_ratio": vratio,
+                "rs_50d": rs_50d,
                 "sata_score": sata,
                 "flow5": f5,
                 "flow20": f20,
@@ -384,6 +408,7 @@ def main():
                 "chg_20d": _to_float(fb.get("chg_20d")),
                 "ma20_bias": _to_float(fb.get("ma20_bias")),
                 "vol_ratio": _to_float(fb.get("vol_ratio")),
+                "rs_50d": _to_float(fb.get("rs_50d")),
                 "sata_score": _to_float(fb.get("sata_score")) or 0.0,
                 "flow5": f5,
                 "flow20": f20,
