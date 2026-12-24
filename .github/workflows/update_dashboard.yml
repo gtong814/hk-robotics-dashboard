@@ -1,0 +1,39 @@
+name: Update HK Robotics Dashboard
+
+on:
+  schedule:
+    # 星期一至五 16:40 HKT (08:40 UTC) 與 17:20 HKT (09:20 UTC)
+    - cron: "40 8 * * 1-5"
+    - cron: "20 9 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run robotics data script
+        run: python scripts/build_robotics_data.py
+
+      - name: Commit and push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json
+          git diff --cached --quiet || git commit -m "chore: update robotics dashboard data"
+          git push
