@@ -7,6 +7,7 @@ import pandas as pd
 import pytz
 import yfinance as yf
 
+# 完整 43 檔機械人概念股清單（保留全部代碼、名稱、賽道與權重）
 CONSTITUENTS = [
     ("9880", "優必選", "本體", 6.0),
     ("2432", "越疆", "本體", 3.5),
@@ -37,6 +38,8 @@ CONSTITUENTS = [
     ("0068", "群核科技", "AI晶片", 1.5),
     ("2121", "創新奇智", "AI晶片", 1.5),
     ("6682", "第四範式", "AI晶片", 1.5),
+    ("6810", "商米科技-W", "AI晶片", 1.5),
+    ("1392", "海清智元", "AI晶片", 1.5),
     ("1651", "津上機床中國", "自動化", 2.5),
     ("1882", "海天國際", "自動化", 2.5),
     ("1157", "中聯重科", "自動化", 2.5),
@@ -56,9 +59,16 @@ FLOW_SOURCES = [
     "https://gtong814.github.io/hk-ccass-dashboard2/data/latest.json",
 ]
 
+FALLBACK_JSON_SOURCES = [
+    "https://gtong814.github.io/hk-robotics-dashboard/data/latest.json",
+]
+
 
 def _norm4(val) -> str:
-    digits = "".join(ch for ch in str(val or "") if ch.isdigit())
+    s = str(val or "").strip().upper()
+    if s.endswith(".HK"):
+        s = s[:-3]
+    digits = "".join(ch for ch in s if ch.isdigit())
     return digits[-4:].zfill(4) if digits else ""
 
 
@@ -73,9 +83,36 @@ def _to_float(val):
 
 
 def _extract_flow(item: dict):
-    f5 = item.get("flow5", item.get("flow_5", item.get("net_flow_5d", item.get("ccass_flow5"))))
-    f20 = item.get("flow20", item.get("flow_20", item.get("net_flow_20d", item.get("ccass_flow20"))))
-    return _to_float(f5), _to_float(f20)
+    f5 = None
+    f20 = None
+    for k in ("flow5", "flow_5", "net_flow_5d", "ccass_flow5", "flow_5d", "chg_flow5"):
+        if k in item and item[k] is not None:
+            f5 = _to_float(item[k])
+            break
+    for k in ("flow20", "flow_20", "net_flow_20d", "ccass_flow20", "flow_20d", "chg_flow20"):
+        if k in item and item[k] is not None:
+            f20 = _to_float(item[k])
+            break
+    return f5, f20
+
+
+def _collect_records(data):
+    records = []
+    if isinstance(data, dict):
+        for key in ("stocks", "rows", "data", "items", "constituents"):
+            if isinstance(data.get(key), list):
+                records.extend(data[key])
+        if isinstance(data.get("flows"), dict):
+            for k, v in data["flows"].items():
+                if isinstance(v, dict):
+                    records.append({"code": k, **v})
+        for k, v in data.items():
+            c4 = _norm4(k)
+            if c4 and isinstance(v, dict):
+                records.append({"code": k, **v})
+    elif isinstance(data, list):
+        records.extend(data)
+    return records
 
 
 def fetch_flow_map() -> dict:
@@ -89,25 +126,10 @@ def fetch_flow_map() -> dict:
             print(f"[FLOW SKIP] {url}: {e}")
             continue
 
-        records = []
-        if isinstance(data, dict):
-            for key in ("stocks", "rows", "data"):
-                if isinstance(data.get(key), list):
-                    records = data[key]
-                    break
-            else:
-                for k, v in data.items():
-                    c4 = _norm4(k)
-                    if c4 and isinstance(v, dict):
-                        f5, f20 = _extract_flow(v)
-                        records.append({"code_4": c4, "flow5": f5, "flow20": f20})
-        elif isinstance(data, list):
-            records = data
-
-        for rec in records:
+        for rec in _collect_records(data):
             if not isinstance(rec, dict):
                 continue
-            c4 = _norm4(rec.get("code_4") or rec.get("code_5") or rec.get("code") or rec.get("ticker"))
+            c4 = _norm4(rec.get("code_4") or rec.get("code_5") or rec.get("code") or rec.get("ticker") or rec.get("symbol"))
             if not c4:
                 continue
             f5, f20 = _extract_flow(rec)
@@ -117,6 +139,24 @@ def fetch_flow_map() -> dict:
                 "flow20": f20 if f20 is not None else prev["flow20"],
             }
     return flow_map
+
+
+def fetch_fallback_stock_map() -> dict:
+    fallback = {}
+    for url in FALLBACK_JSON_SOURCES:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for rec in _collect_records(data):
+                if not isinstance(rec, dict):
+                    continue
+                c4 = _norm4(rec.get("code_4") or rec.get("code_5") or rec.get("code"))
+                if c4:
+                    fallback[c4] = rec
+        except Exception as e:
+            print(f"[FALLBACK SKIP] {url}: {e}")
+    return fallback
 
 
 def calc_sata(close: pd.Series, vol: pd.Series):
@@ -167,20 +207,31 @@ def main():
     now_hkt = datetime.now(hkt)
 
     flow_map = fetch_flow_map()
+    fallback_map = fetch_fallback_stock_map()
     rows = []
     matched = 0
 
     for code_4, name, sector, weight in CONSTITUENTS:
-        yf_ticker = f"{int(code_4)}.HK"
+        c4 = _norm4(code_4)
+        yf_ticker = f"{int(c4)}.HK"
+        pair = flow_map.get(c4, {"flow5": None, "flow20": None})
+        fb = fallback_map.get(c4, {})
+
+        # 若外部 Flow 來源未有該股，嘗試沿用 fallback 內已有數值
+        f5 = pair["flow5"] if pair["flow5"] is not None else _to_float(fb.get("flow5"))
+        f20 = pair["flow20"] if pair["flow20"] is not None else _to_float(fb.get("flow20"))
+        if f5 is not None or f20 is not None:
+            matched += 1
+
         try:
             df = yf.download(yf_ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
             if df is None or df.empty:
-                continue
+                raise ValueError("empty yfinance dataframe")
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.get_level_values(0)
             df = df.dropna(subset=["Close", "Volume"])
             if len(df) < 5:
-                continue
+                raise ValueError("insufficient bars")
 
             close = df["Close"].astype(float)
             vol = df["Volume"].astype(float)
@@ -191,13 +242,9 @@ def main():
             chg_20d = ((last_c / float(close.iloc[-21])) - 1.0) * 100.0 if len(close) >= 21 else None
 
             sata, bias20, vratio, bo20, signal = calc_sata(close, vol)
-            pair = flow_map.get(_norm4(code_4), {"flow5": None, "flow20": None})
-            if pair["flow5"] is not None or pair["flow20"] is not None:
-                matched += 1
-
             rows.append({
-                "code_4": code_4,
-                "code_5": code_4.zfill(5),
+                "code_4": c4,
+                "code_5": c4.zfill(5),
                 "name": name,
                 "sector": sector,
                 "weight_pct": weight,
@@ -208,18 +255,38 @@ def main():
                 "ma20_bias": bias20,
                 "vol_ratio": vratio,
                 "sata_score": sata,
-                "flow5": pair["flow5"],
-                "flow20": pair["flow20"],
+                "flow5": f5,
+                "flow20": f20,
                 "breakout_20d": bo20,
                 "signal": signal,
             })
         except Exception as e:
-            print(f"[SKIP] {code_4}: {e}")
+            print(f"[FALLBACK] {c4} ({name}): {e}")
+            close_fb = fb.get("close") if fb.get("close") is not None else fb.get("price")
+            rows.append({
+                "code_4": c4,
+                "code_5": c4.zfill(5),
+                "name": name,
+                "sector": sector,
+                "weight_pct": weight,
+                "close": _to_float(close_fb),
+                "chg_1d": _to_float(fb.get("chg_1d")),
+                "chg_5d": _to_float(fb.get("chg_5d")),
+                "chg_20d": _to_float(fb.get("chg_20d")),
+                "ma20_bias": _to_float(fb.get("ma20_bias")),
+                "vol_ratio": _to_float(fb.get("vol_ratio")),
+                "sata_score": _to_float(fb.get("sata_score")) or 0.0,
+                "flow5": f5,
+                "flow20": f20,
+                "breakout_20d": bool(fb.get("breakout_20d", False)),
+                "signal": fb.get("signal") or "WEAK",
+            })
 
-    valid = len(rows)
-    above_ma20 = sum(1 for r in rows if (r["ma20_bias"] or 0) > 0)
-    bo_cnt = sum(1 for r in rows if r["breakout_20d"])
-    avg_sata = float(np.mean([r["sata_score"] for r in rows])) if valid else 0.0
+    valid_rows = [r for r in rows if r["close"] is not None]
+    valid = len(valid_rows)
+    above_ma20 = sum(1 for r in valid_rows if (r["ma20_bias"] or 0) > 0)
+    bo_cnt = sum(1 for r in valid_rows if r["breakout_20d"])
+    avg_sata = float(np.mean([r["sata_score"] for r in valid_rows])) if valid else 0.0
 
     def w_avg(key):
         pairs = [(r[key], r["weight_pct"]) for r in rows if r[key] is not None]
@@ -249,7 +316,7 @@ def main():
 
     with open("data/robotics_dashboard.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"Saved {valid} rows to data/robotics_dashboard.json (flows matched: {matched})")
+    print(f"Saved {len(rows)} rows (valid={valid}) to data/robotics_dashboard.json (flows matched: {matched})")
 
 
 if __name__ == "__main__":
