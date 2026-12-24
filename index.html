@@ -15,6 +15,7 @@
       --down: #ef4444;
       --accent: #38bdf8;
       --gold: #f59e0b;
+      --purple: #a855f7;
     }
     * { box-sizing: border-box; }
     body {
@@ -24,23 +25,23 @@
       background: var(--bg);
       color: var(--text);
     }
-    .container { max-width: 1380px; margin: 0 auto; }
+    .container { max-width: 1420px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 16px; }
     h1 { margin: 0; font-size: 1.5rem; }
     .meta { color: var(--muted); font-size: 0.9rem; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
     .card .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
     .card .value { font-size: 1.25rem; font-weight: 700; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
     input[type="text"], input[type="number"], select, button { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 0.92rem; }
-    input[type="text"] { min-width: 210px; }
-    input[type="number"] { width: 88px; }
+    input[type="text"] { min-width: 200px; }
+    input[type="number"] { width: 84px; }
     button { cursor: pointer; }
     button:hover { border-color: var(--accent); color: var(--accent); }
     .check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; cursor: pointer; }
     .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 1080px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1160px; }
     th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.9rem; white-space: nowrap; }
     th:nth-child(1), td:nth-child(1), th:nth-child(2), td:nth-child(2) { text-align: left; }
     th { background: #0b1220; color: var(--muted); cursor: pointer; user-select: none; }
@@ -52,6 +53,8 @@
     .down { color: var(--down); font-weight: 600; }
     .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
     .tag-bo { background: rgba(245, 158, 11, 0.2); color: var(--gold); margin-left: 6px; }
+    .tag-s2 { background: rgba(34, 197, 94, 0.2); color: #4ade80; margin-left: 6px; }
+    .tag-vcp { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; margin-left: 6px; }
     .tag-sec { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; margin-left: 6px; font-weight: 500; }
     .sig-STRONG_BREAKOUT, .sig-放量強勢 { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
     .sig-RESONANCE_BUY, .sig-多頭排列 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
@@ -71,6 +74,8 @@
     <section class="cards">
       <div class="card"><div class="label">MA20 / EMA20 寬度</div><div class="value" id="breadthVal">--</div></div>
       <div class="card"><div class="label">20 日突破數 (BO20)</div><div class="value" id="boVal">--</div></div>
+      <div class="card"><div class="label">Stage 2 數</div><div class="value" id="s2Val">--</div></div>
+      <div class="card"><div class="label">VCP 數</div><div class="value" id="vcpVal">--</div></div>
       <div class="card"><div class="label">平均 SATA</div><div class="value" id="sataVal">--</div></div>
       <div class="card"><div class="label">加權 1 日 / 5 日</div><div class="value" id="w15Val">--</div></div>
       <div class="card"><div class="label">加權 20 日</div><div class="value" id="w20Val">--</div></div>
@@ -93,6 +98,8 @@
       </select>
       <label class="check">最低 SATA <input type="number" id="minSata" min="0" max="100" step="1" value="0" /></label>
       <label class="check"><input type="checkbox" id="onlyBo" /> 只看 BO20</label>
+      <label class="check"><input type="checkbox" id="onlyS2" /> 只看 Stage 2</label>
+      <label class="check"><input type="checkbox" id="onlyVcp" /> 只看 VCP</label>
       <button type="button" id="resetBtn">重置篩選</button>
       <button type="button" id="reloadBtn">重新載入</button>
       <span class="meta" id="countText">顯示 0 / 0 檔</span>
@@ -111,6 +118,7 @@
             <th data-key="chg_20d">20日(%)</th>
             <th data-key="ma20_bias">MA20乖離(%)</th>
             <th data-key="vol_ratio">量比</th>
+            <th data-key="vcp_contraction_pct">VCP收縮(%)</th>
             <th data-key="sata_score">SATA</th>
             <th data-key="flow5">Flow5</th>
             <th data-key="flow20">Flow20</th>
@@ -122,7 +130,7 @@
     </div>
   </div>
   <script>
-    let allRows = [], sortKey = "sata_score", sortAsc = false, loadErrorMsg = "", currentSummary = null, currentMeta = null;
+    let allRows = [], sortKey = "sata_score", sortAsc = false, loadErrorMsg = "", currentSummary = null;
     const fmtPct = (v) => {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
       const n = Number(v), cls = n > 0 ? "up" : n < 0 ? "down" : "", sign = n > 0 ? "+" : "";
@@ -148,16 +156,6 @@
       const close = r.close ?? r.price ?? null;
       const ema20 = r.ema20 ?? null;
       const ma20Bias = r.ma20_bias ?? (close != null && ema20 != null && Number(ema20) > 0 ? ((Number(close) / Number(ema20)) - 1) * 100 : null);
-      let sata = r.sata_score ?? null;
-      if (sata == null && close != null) {
-        let score = 0;
-        if (r.ema10 != null && Number(close) > Number(r.ema10)) score += 20;
-        if (ema20 != null && Number(close) > Number(ema20)) score += 25;
-        if (r.sma150 != null && Number(close) > Number(r.sma150)) score += 25;
-        if (r.sma200 != null && Number(close) > Number(r.sma200)) score += 20;
-        if (r.vol_ratio != null && Number(r.vol_ratio) >= 1.2) score += 10;
-        sata = score;
-      }
       return {
         ...r,
         code_4: code4,
@@ -165,10 +163,13 @@
         weight_pct: r.weight_pct ?? null,
         close,
         ma20_bias: ma20Bias,
-        sata_score: sata,
+        sata_score: r.sata_score ?? 0,
         flow5: r.flow5 ?? null,
         flow20: r.flow20 ?? null,
-        breakout_20d: Boolean(r.breakout_20d)
+        breakout_20d: Boolean(r.breakout_20d),
+        stage2: Boolean(r.stage2),
+        vcp: Boolean(r.vcp),
+        vcp_contraction_pct: r.vcp_contraction_pct ?? null
       };
     }
     function updateSortHeaders() {
@@ -186,6 +187,8 @@
       if (s && filtered.length === allRows.length) {
         document.getElementById("breadthVal").textContent = `${s.above_ma20_count ?? 0}/${s.valid_stocks ?? 0} (${fmtNum(s.breadth_ma20_pct, 1)}%)`;
         document.getElementById("boVal").textContent = `${s.breakout_20d_count ?? 0}`;
+        document.getElementById("s2Val").textContent = `${s.stage2_count ?? 0}`;
+        document.getElementById("vcpVal").textContent = `${s.vcp_count ?? 0}`;
         document.getElementById("sataVal").textContent = `${fmtNum(s.avg_sata_score, 1)}`;
         document.getElementById("w15Val").innerHTML = `${fmtPct(s.weighted_chg_1d)} / ${fmtPct(s.weighted_chg_5d)}`;
         document.getElementById("w20Val").innerHTML = fmtPct(s.weighted_chg_20d);
@@ -195,12 +198,16 @@
       const valid = filtered.length;
       const above = filtered.filter(r => r.ma20_bias != null && Number(r.ma20_bias) > 0).length;
       const bo = filtered.filter(r => r.breakout_20d).length;
+      const s2 = filtered.filter(r => r.stage2).length;
+      const vcp = filtered.filter(r => r.vcp).length;
       const avgSata = avgOf(filtered, "sata_score");
       const avg1 = avgOf(filtered, "chg_1d");
       const avg5 = avgOf(filtered, "chg_5d");
       const avg20 = avgOf(filtered, "chg_20d");
       document.getElementById("breadthVal").textContent = valid ? `${above}/${valid} (${((above / valid) * 100).toFixed(1)}%)` : "--";
       document.getElementById("boVal").textContent = `${bo}`;
+      document.getElementById("s2Val").textContent = `${s2}`;
+      document.getElementById("vcpVal").textContent = `${vcp}`;
       document.getElementById("sataVal").textContent = avgSata == null ? "--" : avgSata.toFixed(1);
       document.getElementById("w15Val").innerHTML = `${fmtPct(avg1)} / ${fmtPct(avg5)}`;
       document.getElementById("w20Val").innerHTML = fmtPct(avg20);
@@ -212,10 +219,14 @@
       const sig = document.getElementById("signalFilter").value;
       const minSata = Number(document.getElementById("minSata").value || 0);
       const onlyBo = document.getElementById("onlyBo").checked;
+      const onlyS2 = document.getElementById("onlyS2").checked;
+      const onlyVcp = document.getElementById("onlyVcp").checked;
       const filtered = allRows.filter(r =>
         (sec === "ALL" || (r.sector || "") === sec) &&
         (sig === "ALL" || (r.signal || "WEAK") === sig) &&
         (!onlyBo || Boolean(r.breakout_20d)) &&
+        (!onlyS2 || Boolean(r.stage2)) &&
+        (!onlyVcp || Boolean(r.vcp)) &&
         (Number(r.sata_score ?? 0) >= minSata) &&
         (!q || String(r.code_4 || "").toLowerCase().includes(q) || String(r.code_5 || "").toLowerCase().includes(q) || String(r.code || "").toLowerCase().includes(q) || String(r.name || "").toLowerCase().includes(q) || String(r.sector || "").toLowerCase().includes(q))
       );
@@ -232,13 +243,13 @@
       document.getElementById("countText").textContent = `顯示 ${filtered.length} / ${allRows.length} 檔`;
       const tbody = document.getElementById("tbody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="13">${loadErrorMsg || (allRows.length ? "沒有符合目前篩選條件的成分股" : "尚無成分股資料")}</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="14">${loadErrorMsg || (allRows.length ? "沒有符合目前篩選條件的成分股" : "尚無成分股資料")}</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(r => `
         <tr>
           <td><a class="code-link" href="${tvSymbol(r)}" target="_blank" rel="noopener">${fmtCode(r)}</a></td>
-          <td>${r.name ?? "--"}${r.sector ? `<span class="tag tag-sec">${r.sector}</span>` : ''}${r.breakout_20d ? '<span class="tag tag-bo">BO20</span>' : ''}</td>
+          <td>${r.name ?? "--"}${r.sector ? `<span class="tag tag-sec">${r.sector}</span>` : ''}${r.stage2 ? '<span class="tag tag-s2">STAGE 2</span>' : ''}${r.vcp ? '<span class="tag tag-vcp">VCP</span>' : ''}${r.breakout_20d ? '<span class="tag tag-bo">BO20</span>' : ''}</td>
           <td>${fmtNum(r.weight_pct)}</td>
           <td>${fmtNum(r.close)}</td>
           <td>${fmtPct(r.chg_1d)}</td>
@@ -246,6 +257,7 @@
           <td>${fmtPct(r.chg_20d)}</td>
           <td>${fmtPct(r.ma20_bias)}</td>
           <td>${fmtNum(r.vol_ratio)}</td>
+          <td>${r.vcp_contraction_pct == null ? "--" : `${fmtNum(r.vcp_contraction_pct, 1)}%`}</td>
           <td><b>${fmtNum(r.sata_score, 1)}</b></td>
           <td>${fmtFlow(r.flow5)}</td>
           <td>${fmtFlow(r.flow20)}</td>
@@ -267,7 +279,6 @@
         const rawRows = Array.isArray(data.rows) ? data.rows : (Array.isArray(data.stocks) ? data.stocks : []);
         allRows = rawRows.map(normalizeStock);
         currentSummary = data.summary || null;
-        currentMeta = path;
 
         const sel = document.getElementById("sectorFilter"), prevSec = sel.value;
         const sectors = [...new Set(allRows.map(r => r.sector).filter(Boolean))];
@@ -295,7 +306,7 @@
         renderTable();
       });
     });
-    ["searchInput", "sectorFilter", "signalFilter", "minSata", "onlyBo"].forEach(id => {
+    ["searchInput", "sectorFilter", "signalFilter", "minSata", "onlyBo", "onlyS2", "onlyVcp"].forEach(id => {
       document.getElementById(id).addEventListener(id === "searchInput" ? "input" : "change", renderTable);
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
@@ -304,6 +315,8 @@
       document.getElementById("signalFilter").value = "ALL";
       document.getElementById("minSata").value = "0";
       document.getElementById("onlyBo").checked = false;
+      document.getElementById("onlyS2").checked = false;
+      document.getElementById("onlyVcp").checked = false;
       renderTable();
     });
     document.getElementById("reloadBtn").addEventListener("click", loadData);
