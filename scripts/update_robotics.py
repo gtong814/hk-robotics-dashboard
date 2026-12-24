@@ -179,8 +179,13 @@ def fetch_fallback_stock_map() -> dict:
 
 
 def download_hk_history(c4: str):
-    candidates = [f"{c4.zfill(5)}.HK", f"{int(c4)}.HK"]
-    for ticker in candidates:
+    num_s = str(int(c4)) if c4.isdigit() else c4
+    candidates = [f"{num_s}.HK", f"{c4.zfill(5)}.HK", f"{c4}.HK"]
+    seen = []
+    for t in candidates:
+        if t not in seen:
+            seen.append(t)
+    for ticker in seen:
         try:
             df = yf.download(
                 ticker,
@@ -200,7 +205,7 @@ def download_hk_history(c4: str):
                 return df, ticker
         except Exception:
             continue
-    return None, candidates[0]
+    return None, seen[0]
 
 
 def download_benchmark_close(ticker="^HSI"):
