@@ -159,6 +159,49 @@ def fetch_fallback_stock_map() -> dict:
     return fallback
 
 
+def calc_stage2_vcp(close: pd.Series, high: pd.Series, low: pd.Series, vol: pd.Series):
+    last = float(close.iloc[-1])
+    ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else last
+    ma50 = float(close.rolling(50).mean().iloc[-1]) if len(close) >= 50 else ma20
+    ma150 = float(close.rolling(150).mean().iloc[-1]) if len(close) >= 150 else None
+    ma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else None
+
+    ma150_up = bool(ma150 is not None and len(close) >= 170 and close.rolling(150).mean().iloc[-1] > close.rolling(150).mean().iloc[-20])
+    ma200_up = bool(ma200 is not None and len(close) >= 220 and close.rolling(200).mean().iloc[-1] > close.rolling(200).mean().iloc[-20])
+
+    win_52 = min(len(close), 252)
+    low_52 = float(low.iloc[-win_52:].min())
+    high_52 = float(high.iloc[-win_52:].max())
+    above_low_pct = ((last / low_52) - 1.0) * 100.0 if low_52 > 0 else 0.0
+    below_high_pct = ((high_52 / last) - 1.0) * 100.0 if last > 0 else 999.0
+
+    stage2 = bool(
+        ma150 is not None
+        and ma200 is not None
+        and last > ma50
+        and last > ma150
+        and last > ma200
+        and ma50 > ma150
+        and ma150_up
+        and (ma200_up or last > ma20)
+        and above_low_pct >= 25.0
+        and below_high_pct <= 25.0
+    )
+
+    vcp = False
+    vcp_contraction_pct = None
+    if len(close) >= 60:
+        r_early = ((high.iloc[-60:-30].max() - low.iloc[-60:-30].min()) / close.iloc[-60:-30].mean()) * 100.0
+        r_late = ((high.iloc[-30:].max() - low.iloc[-30:].min()) / close.iloc[-30:].mean()) * 100.0
+        vol_ma20 = float(vol.rolling(20).mean().iloc[-1]) if len(vol) >= 20 else float(vol.mean())
+        vol_5d = float(vol.iloc[-5:].mean()) if len(vol) >= 5 else float(vol.iloc[-1])
+        if r_early > 0:
+            vcp_contraction_pct = round(((r_early - r_late) / r_early) * 100.0, 1)
+        vcp = bool(r_early > r_late * 1.25 and r_late <= 22.0 and vol_ma20 > 0 and vol_5d <= vol_ma20 * 1.05)
+
+    return stage2, vcp, vcp_contraction_pct
+
+
 def calc_sata(close: pd.Series, vol: pd.Series):
     last = float(close.iloc[-1])
     ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else last
@@ -234,7 +277,10 @@ def main():
                 raise ValueError("insufficient bars")
 
             close = df["Close"].astype(float)
+            high = df["High"].astype(float) if "High" in df else close
+            low = df["Low"].astype(float) if "Low" in df else close
             vol = df["Volume"].astype(float)
+
             last_c = float(close.iloc[-1])
             prev_c = float(close.iloc[-2]) if len(close) >= 2 else last_c
             chg_1d = ((last_c / prev_c) - 1.0) * 100.0 if prev_c > 0 else 0.0
@@ -242,6 +288,8 @@ def main():
             chg_20d = ((last_c / float(close.iloc[-21])) - 1.0) * 100.0 if len(close) >= 21 else None
 
             sata, bias20, vratio, bo20, signal = calc_sata(close, vol)
+            stage2, vcp, vcp_pct = calc_stage2_vcp(close, high, low, vol)
+
             rows.append({
                 "code_4": c4,
                 "code_5": c4.zfill(5),
@@ -258,6 +306,9 @@ def main():
                 "flow5": f5,
                 "flow20": f20,
                 "breakout_20d": bo20,
+                "stage2": stage2,
+                "vcp": vcp,
+                "vcp_contraction_pct": vcp_pct,
                 "signal": signal,
             })
         except Exception as e:
@@ -279,6 +330,9 @@ def main():
                 "flow5": f5,
                 "flow20": f20,
                 "breakout_20d": bool(fb.get("breakout_20d", False)),
+                "stage2": bool(fb.get("stage2", False)),
+                "vcp": bool(fb.get("vcp", False)),
+                "vcp_contraction_pct": _to_float(fb.get("vcp_contraction_pct")),
                 "signal": fb.get("signal") or "WEAK",
             })
 
@@ -286,6 +340,8 @@ def main():
     valid = len(valid_rows)
     above_ma20 = sum(1 for r in valid_rows if (r["ma20_bias"] or 0) > 0)
     bo_cnt = sum(1 for r in valid_rows if r["breakout_20d"])
+    stage2_cnt = sum(1 for r in valid_rows if r["stage2"])
+    vcp_cnt = sum(1 for r in valid_rows if r["vcp"])
     avg_sata = float(np.mean([r["sata_score"] for r in valid_rows])) if valid else 0.0
 
     def w_avg(key):
@@ -304,6 +360,8 @@ def main():
             "valid_stocks": valid,
             "breadth_ma20_pct": round((above_ma20 / valid) * 100, 1) if valid else 0.0,
             "breakout_20d_count": bo_cnt,
+            "stage2_count": stage2_cnt,
+            "vcp_count": vcp_cnt,
             "avg_sata_score": round(avg_sata, 1),
             "weighted_chg_1d": w_avg("chg_1d"),
             "weighted_chg_5d": w_avg("chg_5d"),
@@ -316,7 +374,7 @@ def main():
 
     with open("data/robotics_dashboard.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"Saved {len(rows)} rows (valid={valid}) to data/robotics_dashboard.json (flows matched: {matched})")
+    print(f"Saved {len(rows)} rows (valid={valid}, Stage2={stage2_cnt}, VCP={vcp_cnt}, flows matched={matched})")
 
 
 if __name__ == "__main__":
