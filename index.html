@@ -11,8 +11,8 @@
       --border: #334155;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --up: #22c55e;   /* 綠升 */
-      --down: #ef4444; /* 紅跌 */
+      --up: #22c55e;
+      --down: #ef4444;
       --accent: #38bdf8;
       --gold: #f59e0b;
     }
@@ -24,65 +24,25 @@
       background: var(--bg);
       color: var(--text);
     }
-    .container { max-width: 1440px; margin: 0 auto; }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .container { max-width: 1380px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 16px; }
     h1 { margin: 0; font-size: 1.5rem; }
     .meta { color: var(--muted); font-size: 0.9rem; }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
     .card .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
     .card .value { font-size: 1.25rem; font-weight: 700; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-      align-items: center;
-    }
-    input[type="text"], select, button {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-    }
-    input[type="text"] { min-width: 220px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    input[type="text"], input[type="number"], select, button { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 0.92rem; }
+    input[type="text"] { min-width: 210px; }
+    input[type="number"] { width: 88px; }
     button { cursor: pointer; }
     button:hover { border-color: var(--accent); color: var(--accent); }
-    .table-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow-x: auto;
-    }
-    table { width: 100%; border-collapse: collapse; min-width: 1120px; }
-    th, td {
-      padding: 10px 11px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
-    th:nth-child(1), td:nth-child(1),
-    th:nth-child(2), td:nth-child(2) { text-align: left; }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; cursor: pointer; }
+    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 1080px; }
+    th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.9rem; white-space: nowrap; }
+    th:nth-child(1), td:nth-child(1), th:nth-child(2), td:nth-child(2) { text-align: left; }
     th { background: #0b1220; color: var(--muted); cursor: pointer; user-select: none; }
     th:hover { color: var(--accent); }
     th.sorted-asc::after { content: " ↑"; color: var(--accent); }
@@ -90,19 +50,13 @@
     tr:hover td { background: rgba(56, 189, 248, 0.06); }
     .up { color: var(--up); font-weight: 600; }
     .down { color: var(--down); font-weight: 600; }
-    .tag {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-    }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
+    .tag-bo { background: rgba(245, 158, 11, 0.2); color: var(--gold); margin-left: 6px; }
     .tag-sec { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; margin-left: 6px; font-weight: 500; }
-    .sig-放量強勢 { background: rgba(34, 197, 94, 0.25); color: #4ade80; }
-    .sig-多頭排列 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .sig-短線轉強 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .sig-震盪觀察 { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .sig-弱勢整理 { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .sig-STRONG_BREAKOUT { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .sig-RESONANCE_BUY { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .sig-WATCH { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .sig-WEAK { background: rgba(239, 68, 68, 0.18); color: #f87171; }
     .empty-row td { text-align: center; color: var(--muted); padding: 24px; }
     a.code-link { color: var(--text); text-decoration: none; font-weight: 600; }
     a.code-link:hover { color: var(--accent); text-decoration: underline; }
@@ -114,51 +68,47 @@
       <h1>港股機械人概念股監控看板</h1>
       <div class="meta" id="metaText">載入中...</div>
     </header>
-
     <section class="cards">
-      <div class="card"><div class="label">EMA20 寬度</div><div class="value" id="breadthVal">--</div></div>
-      <div class="card"><div class="label">上升 / 下跌數</div><div class="value" id="adVal">--</div></div>
-      <div class="card"><div class="label">放量強勢 / 多頭</div><div class="value" id="strongVal">--</div></div>
-      <div class="card"><div class="label">平均 1 日升跌</div><div class="value" id="avg1Val">--</div></div>
-      <div class="card"><div class="label">平均 5 日升跌</div><div class="value" id="avg5Val">--</div></div>
-      <div class="card"><div class="label">平均 20 日升跌</div><div class="value" id="avg20Val">--</div></div>
+      <div class="card"><div class="label">MA20 寬度</div><div class="value" id="breadthVal">--</div></div>
+      <div class="card"><div class="label">20 日突破數 (BO20)</div><div class="value" id="boVal">--</div></div>
+      <div class="card"><div class="label">平均 SATA</div><div class="value" id="sataVal">--</div></div>
+      <div class="card"><div class="label">加權 1 日 / 5 日</div><div class="value" id="w15Val">--</div></div>
+      <div class="card"><div class="label">加權 20 日</div><div class="value" id="w20Val">--</div></div>
+      <div class="card"><div class="label">加權 Flow5 / 20</div><div class="value" id="flowVal">--</div></div>
     </section>
-
     <div class="toolbar">
       <input type="text" id="searchInput" placeholder="搜尋代號或名稱（如 1651、津上、優必選）..." />
-      <select id="sectorFilter">
-        <option value="ALL">全部賽道</option>
-      </select>
+      <select id="sectorFilter"><option value="ALL">全部賽道</option></select>
       <select id="signalFilter">
         <option value="ALL">全部訊號</option>
-        <option value="放量強勢">放量強勢</option>
-        <option value="多頭排列">多頭排列</option>
-        <option value="短線轉強">短線轉強</option>
-        <option value="震盪觀察">震盪觀察</option>
-        <option value="弱勢整理">弱勢整理</option>
+        <option value="STRONG_BREAKOUT">STRONG_BREAKOUT（強勢突破）</option>
+        <option value="RESONANCE_BUY">RESONANCE_BUY（共振買點）</option>
+        <option value="WATCH">WATCH（MA20 上觀察）</option>
+        <option value="WEAK">WEAK（MA20 下偏弱）</option>
       </select>
+      <label class="check">最低 SATA <input type="number" id="minSata" min="0" max="100" step="1" value="0" /></label>
+      <label class="check"><input type="checkbox" id="onlyBo" /> 只看 BO20</label>
       <button type="button" id="resetBtn">重置篩選</button>
       <button type="button" id="reloadBtn">重新載入</button>
       <span class="meta" id="countText">顯示 0 / 0 檔</span>
-      <span class="meta">點擊表頭排序｜預設依 1日(%) 降冪｜綠升紅跌</span>
+      <span class="meta">點擊表頭排序｜預設依 SATA 降冪｜綠升紅跌</span>
     </div>
-
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th data-key="code">代號</th>
+            <th data-key="code_4">代號</th>
             <th data-key="name">名稱</th>
-            <th data-key="price">現價</th>
+            <th data-key="weight_pct">權重(%)</th>
+            <th data-key="close">收盤價</th>
             <th data-key="chg_1d">1日(%)</th>
             <th data-key="chg_5d">5日(%)</th>
             <th data-key="chg_20d">20日(%)</th>
+            <th data-key="ma20_bias">MA20乖離(%)</th>
             <th data-key="vol_ratio">量比</th>
-            <th data-key="turnover_m">成交額(百萬)</th>
-            <th data-key="ema10">EMA10</th>
-            <th data-key="ema20">EMA20</th>
-            <th data-key="sma150">SMA150</th>
-            <th data-key="sma200">SMA200</th>
+            <th data-key="sata_score">SATA</th>
+            <th data-key="flow5">Flow5</th>
+            <th data-key="flow20">Flow20</th>
             <th data-key="signal">訊號</th>
           </tr>
         </thead>
@@ -166,123 +116,98 @@
       </table>
     </div>
   </div>
-
   <script>
-    let allRows = [];
-    let sortKey = "chg_1d";
-    let sortAsc = false;
-    let loadErrorMsg = "";
-
+    let allRows = [], sortKey = "sata_score", sortAsc = false, loadErrorMsg = "";
     const fmtPct = (v) => {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
-      const n = Number(v);
-      const cls = n > 0 ? "up" : n < 0 ? "down" : "";
-      const sign = n > 0 ? "+" : "";
+      const n = Number(v), cls = n > 0 ? "up" : n < 0 ? "down" : "", sign = n > 0 ? "+" : "";
       return `<span class="${cls}">${sign}${n.toFixed(2)}%</span>`;
     };
     const fmtNum = (v, d = 2) => (v === null || v === undefined || Number.isNaN(Number(v)) ? "--" : Number(v).toFixed(d));
-    const tvSymbol = (r) => {
-      const raw = String(r.code || "").replace(/\D/g, "");
-      const code = raw ? String(Number(raw)) : "";
-      return `https://www.tradingview.com/chart/?symbol=HKEX:${code}`;
+    const fmtFlow = (v) => {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
+      const n = Number(v), cls = n > 0 ? "up" : n < 0 ? "down" : "", sign = n > 0 ? "+" : "";
+      return `<span class="${cls}">${sign}${n.toFixed(2)}</span>`;
     };
-
+    const fmtCode = (r) => {
+      const raw = String(r.code_4 ?? r.code_5 ?? "").replace(/\D/g, "");
+      return (raw ? raw.padStart(4, "0") : "--") + ".HK";
+    };
+    const tvSymbol = (r) => {
+      const raw = String(r.code_4 ?? r.code_5 ?? "").replace(/\D/g, "");
+      return `https://www.tradingview.com/chart/?symbol=HKEX:${raw ? String(Number(raw)) : ""}`;
+    };
     function updateSortHeaders() {
       document.querySelectorAll("th[data-key]").forEach(th => {
         th.classList.remove("sorted-asc", "sorted-desc");
-        if (th.dataset.key === sortKey) {
-          th.classList.add(sortAsc ? "sorted-asc" : "sorted-desc");
-        }
+        if (th.dataset.key === sortKey) th.classList.add(sortAsc ? "sorted-asc" : "sorted-desc");
       });
     }
-
-    function avgOf(rows, key) {
-      const vals = rows.map(r => r[key]).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
-      if (!vals.length) return null;
-      return vals.reduce((a, b) => a + b, 0) / vals.length;
-    }
-
     function renderTable() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sec = document.getElementById("sectorFilter").value;
       const sig = document.getElementById("signalFilter").value;
-
+      const minSata = Number(document.getElementById("minSata").value || 0);
+      const onlyBo = document.getElementById("onlyBo").checked;
       const filtered = allRows.filter(r =>
         (sec === "ALL" || (r.sector || "") === sec) &&
-        (sig === "ALL" || (r.signal || "") === sig) &&
-        (!q || String(r.code || "").toLowerCase().includes(q) || String(r.name || "").toLowerCase().includes(q) || String(r.sector || "").toLowerCase().includes(q))
+        (sig === "ALL" || (r.signal || "WEAK") === sig) &&
+        (!onlyBo || Boolean(r.breakout_20d)) &&
+        (Number(r.sata_score ?? 0) >= minSata) &&
+        (!q || String(r.code_4 || "").toLowerCase().includes(q) || String(r.code_5 || "").toLowerCase().includes(q) || String(r.name || "").toLowerCase().includes(q) || String(r.sector || "").toLowerCase().includes(q))
       );
-
       filtered.sort((a, b) => {
         const va = a[sortKey], vb = b[sortKey];
         if (va === vb) return 0;
         if (va === null || va === undefined || va === "") return 1;
         if (vb === null || vb === undefined || vb === "") return -1;
-        if (typeof va === "string" || typeof vb === "string") {
-          return sortAsc ? String(va).localeCompare(String(vb), "zh-Hant") : String(vb).localeCompare(String(va), "zh-Hant");
-        }
+        if (typeof va === "string" || typeof vb === "string") return sortAsc ? String(va).localeCompare(String(vb), "zh-Hant") : String(vb).localeCompare(String(va), "zh-Hant");
         return sortAsc ? Number(va) - Number(vb) : Number(vb) - Number(va);
       });
-
       updateSortHeaders();
       document.getElementById("countText").textContent = `顯示 ${filtered.length} / ${allRows.length} 檔`;
-
-      const aboveEma20 = filtered.filter(r => r.price != null && r.ema20 != null && r.price > r.ema20).length;
-      const pctEma20 = filtered.length ? (aboveEma20 / filtered.length) * 100 : 0;
-      const upCnt = filtered.filter(r => (r.chg_1d ?? 0) > 0).length;
-      const downCnt = filtered.filter(r => (r.chg_1d ?? 0) < 0).length;
-      const strongCnt = filtered.filter(r => r.signal === "放量強勢" || r.signal === "多頭排列").length;
-
-      document.getElementById("breadthVal").textContent = `${aboveEma20}/${filtered.length} (${pctEma20.toFixed(1)}%)`;
-      document.getElementById("adVal").innerHTML = `<span class="up">${upCnt}</span> / <span class="down">${downCnt}</span>`;
-      document.getElementById("strongVal").textContent = `${strongCnt}`;
-      document.getElementById("avg1Val").innerHTML = fmtPct(avgOf(filtered, "chg_1d"));
-      document.getElementById("avg5Val").innerHTML = fmtPct(avgOf(filtered, "chg_5d"));
-      document.getElementById("avg20Val").innerHTML = fmtPct(avgOf(filtered, "chg_20d"));
-
       const tbody = document.getElementById("tbody");
       if (!filtered.length) {
-        const msg = loadErrorMsg || (allRows.length ? "沒有符合目前篩選條件的股票" : "尚無資料");
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="13">${msg}</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="13">${loadErrorMsg || (allRows.length ? "沒有符合目前篩選條件的成分股" : "尚無成分股資料")}</td></tr>`;
         return;
       }
-
       tbody.innerHTML = filtered.map(r => `
         <tr>
-          <td><a class="code-link" href="${tvSymbol(r)}" target="_blank" rel="noopener">${r.code}</a></td>
-          <td>${r.name ?? "--"}${r.sector ? `<span class="tag tag-sec">${r.sector}</span>` : ''}</td>
-          <td>${fmtNum(r.price, 3)}</td>
+          <td><a class="code-link" href="${tvSymbol(r)}" target="_blank" rel="noopener">${fmtCode(r)}</a></td>
+          <td>${r.name ?? "--"}${r.sector ? `<span class="tag tag-sec">${r.sector}</span>` : ''}${r.breakout_20d ? '<span class="tag tag-bo">BO20</span>' : ''}</td>
+          <td>${fmtNum(r.weight_pct)}</td>
+          <td>${fmtNum(r.close)}</td>
           <td>${fmtPct(r.chg_1d)}</td>
           <td>${fmtPct(r.chg_5d)}</td>
           <td>${fmtPct(r.chg_20d)}</td>
+          <td>${fmtPct(r.ma20_bias)}</td>
           <td>${fmtNum(r.vol_ratio)}</td>
-          <td>${fmtNum(r.turnover_m, 1)}</td>
-          <td>${fmtNum(r.ema10, 3)}</td>
-          <td>${fmtNum(r.ema20, 3)}</td>
-          <td>${fmtNum(r.sma150, 3)}</td>
-          <td>${fmtNum(r.sma200, 3)}</td>
-          <td><span class="tag sig-${r.signal || ''}">${r.signal || '--'}</span></td>
+          <td><b>${fmtNum(r.sata_score, 1)}</b></td>
+          <td>${fmtFlow(r.flow5)}</td>
+          <td>${fmtFlow(r.flow20)}</td>
+          <td><span class="tag sig-${r.signal || 'WEAK'}">${r.signal || 'WEAK'}</span></td>
         </tr>
       `).join("");
     }
-
     async function loadData() {
       loadErrorMsg = "";
       try {
-        const res = await fetch("./data/latest.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error(`尚未產生 data/latest.json (HTTP ${res.status})`);
+        const res = await fetch("./data/robotics_dashboard.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error(`尚未產生 data/robotics_dashboard.json (HTTP ${res.status})`);
         const data = await res.json();
-        allRows = Array.isArray(data.stocks) ? data.stocks : [];
-
-        const sel = document.getElementById("sectorFilter");
-        const prevSec = sel.value;
+        allRows = Array.isArray(data.rows) ? data.rows : [];
+        const s = data.summary || {};
+        const sel = document.getElementById("sectorFilter"), prevSec = sel.value;
         const sectors = [...new Set(allRows.map(r => r.sector).filter(Boolean))];
         sel.innerHTML = '<option value="ALL">全部賽道</option>' + sectors.map(sec => `<option value="${sec}">${sec}</option>`).join("");
         if (sectors.includes(prevSec)) sel.value = prevSec;
-
-        document.getElementById("metaText").textContent =
-          `更新：${data.updated_at || "--"} ｜ 共 ${data.count ?? allRows.length} 檔`;
-
+        document.getElementById("metaText").textContent = `基準日：${data.as_of_constituents || "--"} ｜ 更新：${data.updated_at_hkt || "--"} ｜ ${data.flows_loaded ? "Flow: 已載入" : "Flow: 未載入"}`;
+        document.getElementById("breadthVal").textContent = `${s.above_ma20_count ?? 0}/${s.valid_stocks ?? 0} (${fmtNum(s.breadth_ma20_pct, 1)}%)`;
+        document.getElementById("boVal").textContent = `${s.breakout_20d_count ?? 0}`;
+        document.getElementById("sataVal").textContent = `${fmtNum(s.avg_sata_score, 1)}`;
+        document.getElementById("w15Val").innerHTML = `${fmtPct(s.weighted_chg_1d)} / ${fmtPct(s.weighted_chg_5d)}`;
+        document.getElementById("w20Val").innerHTML = fmtPct(s.weighted_chg_20d);
+        document.getElementById("flowVal").innerHTML = (s.weighted_flow5 == null && s.weighted_flow20 == null) ? "--" : `${fmtFlow(s.weighted_flow5)} / ${fmtFlow(s.weighted_flow20)}`;
         renderTable();
       } catch (err) {
         allRows = [];
@@ -291,27 +216,26 @@
         renderTable();
       }
     }
-
     document.querySelectorAll("th[data-key]").forEach(th => {
       th.addEventListener("click", () => {
         const key = th.dataset.key;
-        sortAsc = (sortKey === key) ? !sortAsc : (key === "code" || key === "name" || key === "signal");
+        sortAsc = (sortKey === key) ? !sortAsc : (key === "code_4" || key === "name" || key === "signal");
         sortKey = key;
         renderTable();
       });
     });
-
-    ["searchInput", "sectorFilter", "signalFilter"].forEach(id => {
+    ["searchInput", "sectorFilter", "signalFilter", "minSata", "onlyBo"].forEach(id => {
       document.getElementById(id).addEventListener(id === "searchInput" ? "input" : "change", renderTable);
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
       document.getElementById("searchInput").value = "";
       document.getElementById("sectorFilter").value = "ALL";
       document.getElementById("signalFilter").value = "ALL";
+      document.getElementById("minSata").value = "0";
+      document.getElementById("onlyBo").checked = false;
       renderTable();
     });
     document.getElementById("reloadBtn").addEventListener("click", loadData);
-
     loadData();
   </script>
 </body>
