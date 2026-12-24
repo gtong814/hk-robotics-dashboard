@@ -268,7 +268,7 @@
     async function loadData() {
       loadErrorMsg = "";
       try {
-        const res = await fetch("./data/robotics_dashboard.json?t=" + Date.now(), { cache: "no-store" });
+        const res = await fetch("./data/latest.json?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error(`尚未產生 data/robotics_dashboard.json (HTTP ${res.status})`);
         const data = await res.json();
         allRows = Array.isArray(data.rows) ? data.rows : [];
