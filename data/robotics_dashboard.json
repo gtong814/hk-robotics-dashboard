@@ -1,12 +1,14 @@
 {
   "as_of_constituents": "2026-12-24",
-  "updated_at_hkt": "2026-12-24 16:45:14 HKT",
+  "updated_at_hkt": "2026-12-24 17:13:59 HKT",
   "flows_loaded": true,
   "summary": {
     "above_ma20_count": 25,
     "valid_stocks": 43,
     "breadth_ma20_pct": 58.1,
     "breakout_20d_count": 9,
+    "stage2_count": 0,
+    "vcp_count": 4,
     "avg_sata_score": 34.2,
     "weighted_chg_1d": 3.45,
     "weighted_chg_5d": 5.17,
@@ -31,6 +33,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -45.3,
       "signal": "WATCH"
     },
     {
@@ -49,6 +54,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -17.2,
       "signal": "WATCH"
     },
     {
@@ -67,6 +75,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -20.2,
       "signal": "STRONG_BREAKOUT"
     },
     {
@@ -85,6 +96,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "WEAK"
     },
     {
@@ -103,6 +117,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -118.8,
       "signal": "WEAK"
     },
     {
@@ -121,6 +138,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": true,
+      "vcp_contraction_pct": 67.2,
       "signal": "WATCH"
     },
     {
@@ -139,6 +159,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "WEAK"
     },
     {
@@ -157,6 +180,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": 29.0,
       "signal": "WATCH"
     },
     {
@@ -170,11 +196,14 @@
       "chg_5d": 32.98,
       "chg_20d": 95.38,
       "ma20_bias": 50.34,
-      "vol_ratio": 2.9,
+      "vol_ratio": 2.91,
       "sata_score": 100.0,
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -64.5,
       "signal": "STRONG_BREAKOUT"
     },
     {
@@ -193,6 +222,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -12.8,
       "signal": "STRONG_BREAKOUT"
     },
     {
@@ -211,6 +243,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -52.6,
       "signal": "RESONANCE_BUY"
     },
     {
@@ -229,6 +264,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     },
     {
@@ -247,6 +285,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     },
     {
@@ -265,6 +306,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     },
     {
@@ -278,11 +322,14 @@
       "chg_5d": 9.29,
       "chg_20d": 14.05,
       "ma20_bias": 8.33,
-      "vol_ratio": 0.64,
+      "vol_ratio": 0.63,
       "sata_score": 95.0,
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -27.7,
       "signal": "WATCH"
     },
     {
@@ -301,6 +348,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": true,
+      "vcp_contraction_pct": 40.6,
       "signal": "WEAK"
     },
     {
@@ -319,6 +369,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": 21.0,
       "signal": "WATCH"
     },
     {
@@ -337,6 +390,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -44.7,
       "signal": "STRONG_BREAKOUT"
     },
     {
@@ -350,11 +406,14 @@
       "chg_5d": 1.13,
       "chg_20d": 9.86,
       "ma20_bias": 2.42,
-      "vol_ratio": 0.38,
+      "vol_ratio": 0.39,
       "sata_score": 95.0,
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -14.4,
       "signal": "WATCH"
     },
     {
@@ -373,6 +432,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -32.8,
       "signal": "WATCH"
     },
     {
@@ -391,6 +453,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -33.4,
       "signal": "RESONANCE_BUY"
     },
     {
@@ -409,6 +474,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -11.1,
       "signal": "WEAK"
     },
     {
@@ -427,6 +495,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": 45.7,
       "signal": "WATCH"
     },
     {
@@ -445,6 +516,9 @@
       "flow5": 6.7,
       "flow20": 3.0,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -60.5,
       "signal": "WATCH"
     },
     {
@@ -463,6 +537,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": 26.2,
       "signal": "WEAK"
     },
     {
@@ -481,6 +558,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "弱勢整理"
     },
     {
@@ -499,6 +579,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     },
     {
@@ -517,6 +600,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": true,
+      "vcp_contraction_pct": 35.3,
       "signal": "WEAK"
     },
     {
@@ -535,6 +621,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": 7.9,
       "signal": "WATCH"
     },
     {
@@ -553,6 +642,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -169.4,
       "signal": "WATCH"
     },
     {
@@ -566,11 +658,14 @@
       "chg_5d": -26.33,
       "chg_20d": -49.8,
       "ma20_bias": -33.25,
-      "vol_ratio": 1.5,
+      "vol_ratio": 1.51,
       "sata_score": 5.0,
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -14.9,
       "signal": "WEAK"
     },
     {
@@ -584,11 +679,14 @@
       "chg_5d": 16.0,
       "chg_20d": 37.05,
       "ma20_bias": 17.42,
-      "vol_ratio": 1.03,
+      "vol_ratio": 1.02,
       "sata_score": 50.0,
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": 12.6,
       "signal": "RESONANCE_BUY"
     },
     {
@@ -602,11 +700,14 @@
       "chg_5d": 3.18,
       "chg_20d": 3.92,
       "ma20_bias": 0.42,
-      "vol_ratio": 0.08,
+      "vol_ratio": 0.09,
       "sata_score": 50.0,
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -29.5,
       "signal": "WATCH"
     },
     {
@@ -625,6 +726,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": true,
+      "stage2": false,
+      "vcp": true,
+      "vcp_contraction_pct": 34.6,
       "signal": "WATCH"
     },
     {
@@ -643,6 +747,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "多頭排列"
     },
     {
@@ -661,6 +768,9 @@
       "flow5": 45.7,
       "flow20": 10.8,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     },
     {
@@ -679,6 +789,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -71.0,
       "signal": "WATCH"
     },
     {
@@ -697,6 +810,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": 11.8,
       "signal": "WATCH"
     },
     {
@@ -715,6 +831,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -3.4,
       "signal": "WATCH"
     },
     {
@@ -733,6 +852,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     },
     {
@@ -751,6 +873,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": -87.4,
       "signal": "WATCH"
     },
     {
@@ -769,6 +894,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     },
     {
@@ -787,6 +915,9 @@
       "flow5": null,
       "flow20": null,
       "breakout_20d": false,
+      "stage2": false,
+      "vcp": false,
+      "vcp_contraction_pct": null,
       "signal": "短線轉強"
     }
   ]
