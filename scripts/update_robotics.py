@@ -85,11 +85,11 @@ def _to_float(val):
 def _extract_flow(item: dict):
     f5 = None
     f20 = None
-    for k in ("flow5", "flow_5", "net_flow_5d", "ccass_flow5", "flow_5d", "chg_flow5"):
+    for k in ("flow5", "flow_5", "net_flow_5d", "ccass_flow5", "flow_5d", "chg_flow5", "mainPct"):
         if k in item and item[k] is not None:
             f5 = _to_float(item[k])
             break
-    for k in ("flow20", "flow_20", "net_flow_20d", "ccass_flow20", "flow_20d", "chg_flow20"):
+    for k in ("flow20", "flow_20", "net_flow_20d", "ccass_flow20", "flow_20d", "chg_flow20", "cr10Chg"):
         if k in item and item[k] is not None:
             f20 = _to_float(item[k])
             break
