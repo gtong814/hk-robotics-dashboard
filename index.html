@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>港股機械人概念股 Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --up: #00c853;     /* 港股綠升 */
+      --down: #ff5252;   /* 港股紅跌 */
+      --accent: #58a6ff;
+      --badge-bg: #21262d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container { max-width: 1480px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    input, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    input { min-width: 240px; }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 1120px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:nth-child(1), td:nth-child(1),
+    th:nth-child(2), td:nth-child(2),
+    th:nth-child(3), td:nth-child(3),
+    th:nth-child(14), td:nth-child(14) {
+      text-align: left;
+    }
+    th {
+      background: #1c2128;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+    }
+    th:hover { color: var(--text); }
+    tr:hover td { background: rgba(88, 166, 255, 0.06); }
+    .up { color: var(--up); font-weight: 600; }
+    .down { color: var(--down); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+    }
+    .sig-strong { color: #00e676; border-color: #00c853; background: rgba(0, 200, 83, 0.12); }
+    .sig-bull { color: #69f0ae; border-color: #2e7d32; background: rgba(46, 125, 50, 0.15); }
+    .sig-turn { color: #40c4ff; border-color: #0288d1; background: rgba(2, 136, 209, 0.15); }
+    .sig-weak { color: #ff8a80; border-color: #d32f2f; background: rgba(211, 47, 47, 0.12); }
+    a.tv-link { color: var(--accent); text-decoration: none; }
+    a.tv-link:hover { text-decoration: underline; }
+    .empty { text-align: center; padding: 30px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🤖 港股機械人概念股 Dashboard</h1>
+        <div class="meta" id="updatedAt">載入數據中...</div>
+      </div>
+      <div class="meta">綠升紅跌 ｜ 點擊標題排序 ｜ 代號直達 TradingView</div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">顯示股票數</div>
+        <div class="stat-value" id="statCount">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">上升 / 下跌</div>
+        <div class="stat-value" id="statBreadth">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">放量強勢 / 多頭排列</div>
+        <div class="stat-value" id="statStrong">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">平均日升跌</div>
+        <div class="stat-value" id="statAvgChg">-</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="搜尋代號或名稱（如 01651 / 津上 / 優必選）" />
+      <select id="sectorFilter">
+        <option value="ALL">全部賽道</option>
+      </select>
+      <select id="signalFilter">
+        <option value="ALL">全部信號</option>
+        <option value="放量強勢">放量強勢</option>
+        <option value="多頭排列">多頭排列</option>
+        <option value="短線轉強">短線轉強</option>
+        <option value="震盪觀察">震盪觀察</option>
+        <option value="弱勢整理">弱勢整理</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="code">代號</th>
+            <th data-key="name">名稱</th>
+            <th data-key="sector">細分賽道</th>
+            <th data-key="price">現價 (HKD)</th>
+            <th data-key="chg_1d">日升跌 %</th>
+            <th data-key="chg_5d">5日 %</th>
+            <th data-key="chg_20d">20日 %</th>
+            <th data-key="vol_ratio">量比 (20D)</th>
+            <th data-key="turnover_m">成交額 (百萬)</th>
+            <th data-key="ema10">EMA10</th>
+            <th data-key="ema20">EMA20</th>
+            <th data-key="sma150">SMA150</th>
+            <th data-key="sma200">SMA200</th>
+            <th data-key="signal">趨勢狀態</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="14" class="empty">正在讀取 data/latest.json ...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allStocks = [];
+    let sortKey = "chg_1d";
+    let sortAsc = false;
+
+    const fmtNum = (v, d = 2) => (v === null || v === undefined ? "-" : Number(v).toFixed(d));
+    const fmtPct = (v) => (v === null || v === undefined ? "-" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2)}%`);
+    const chgClass = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
+
+    function signalClass(sig) {
+      if (sig === "放量強勢") return "badge sig-strong";
+      if (sig === "多頭排列") return "badge sig-bull";
+      if (sig === "短線轉強") return "badge sig-turn";
+      if (sig === "弱勢整理") return "badge sig-weak";
+      return "badge";
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sector = document.getElementById("sectorFilter").value;
+      const signal = document.getElementById("signalFilter").value;
+
+      let list = allStocks.filter(s => {
+        const matchQ = !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+        const matchS = sector === "ALL" || s.sector === sector;
+        const matchSig = signal === "ALL" || s.signal === signal;
+        return matchQ && matchS && matchSig;
+      });
+
+      list.sort((a, b) => {
+        const va = a[sortKey];
+        const vb = b[sortKey];
+        if (va === null || va === undefined) return 1;
+        if (vb === null || vb === undefined) return -1;
+        if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortAsc ? va - vb : vb - va;
+      });
+
+      const upCnt = list.filter(s => s.chg_1d > 0).length;
+      const downCnt = list.filter(s => s.chg_1d < 0).length;
+      const strongCnt = list.filter(s => s.signal === "放量強勢" || s.signal === "多頭排列").length;
+      const avg = list.length ? list.reduce((acc, s) => acc + (s.chg_1d || 0), 0) / list.length : 0;
+
+      document.getElementById("statCount").textContent = list.length;
+      document.getElementById("statBreadth").innerHTML = `<span class="up">${upCnt}</span> / <span class="down">${downCnt}</span>`;
+      document.getElementById("statStrong").textContent = strongCnt;
+      const avgEl = document.getElementById("statAvgChg");
+      avgEl.textContent = fmtPct(avg);
+      avgEl.className = "stat-value " + chgClass(avg);
+
+      const tbody = document.getElementById("tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="14" class="empty">找不到符合條件的股票</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const tvCode = s.code.replace(".HK", "").replace(/^0(?=\d{4}$)/, "");
+        return `
+          <tr>
+            <td><a class="tv-link" href="https://www.tradingview.com/chart/?symbol=HKEX:${tvCode}" target="_blank" rel="noopener">${s.code}</a></td>
+            <td><strong>${s.name}</strong></td>
+            <td><span class="badge">${s.sector}</span></td>
+            <td>${fmtNum(s.price, 3)}</td>
+            <td class="${chgClass(s.chg_1d)}">${fmtPct(s.chg_1d)}</td>
+            <td class="${chgClass(s.chg_5d)}">${fmtPct(s.chg_5d)}</td>
+            <td class="${chgClass(s.chg_20d)}">${fmtPct(s.chg_20d)}</td>
+            <td>${fmtNum(s.vol_ratio, 2)}x</td>
+            <td>${fmtNum(s.turnover_m, 1)}</td>
+            <td>${fmtNum(s.ema10, 3)}</td>
+            <td>${fmtNum(s.ema20, 3)}</td>
+            <td>${fmtNum(s.sma150, 3)}</td>
+            <td>${fmtNum(s.sma200, 3)}</td>
+            <td><span class="${signalClass(s.signal)}">${s.signal}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./data/latest.json?t=" + Date.now());
+        if (!res.ok) throw new Error("尚未生成 data/latest.json，請先到 Actions 按 Run workflow");
+        const data = await res.json();
+        allStocks = data.stocks || [];
+        document.getElementById("updatedAt").textContent = `最後更新：${data.updated_at}（共 ${data.count} 隻）`;
+
+        const sectors = [...new Set(allStocks.map(s => s.sector))];
+        const sel = document.getElementById("sectorFilter");
+        sectors.forEach(sec => {
+          const opt = document.createElement("option");
+          opt.value = sec;
+          opt.textContent = sec;
+          sel.appendChild(opt);
+        });
+
+        render();
+      } catch (err) {
+        document.getElementById("tbody").innerHTML = `<tr><td colspan="14" class="empty">${err.message}</td></tr>`;
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("sectorFilter").addEventListener("change", render);
+    document.getElementById("signalFilter").addEventListener("change", render);
+    document.querySelectorAll("th[data-key]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.key;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = false; }
+        render();
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>
