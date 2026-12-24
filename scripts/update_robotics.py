@@ -56,7 +56,6 @@ CONSTITUENTS = [
 FLOW_SOURCES = [
     "https://gtong814.github.io/hk-breakout-resonance-dashboard/data/radar_flows.json",
     "https://gtong814.github.io/hk-ccass-dashboard2/data/latest.json",
-    "https://gtong814.github.io/hk-flow-dashboard/quotes.json",
 ]
 
 FALLBACK_JSON_SOURCES = [
