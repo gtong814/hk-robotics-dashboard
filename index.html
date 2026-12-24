@@ -263,8 +263,8 @@
     async function loadData() {
       loadErrorMsg = "";
       try {
-        const { path, data } = await fetchFirstAvailable(["./data/latest.json", "./data/robotics_dashboard.json"]);
-        const rawRows = Array.isArray(data.stocks) ? data.stocks : (Array.isArray(data.rows) ? data.rows : []);
+        const { path, data } = await fetchFirstAvailable(["./data/robotics_dashboard.json", "./data/latest.json"]);
+        const rawRows = Array.isArray(data.rows) ? data.rows : (Array.isArray(data.stocks) ? data.stocks : []);
         allRows = rawRows.map(normalizeStock);
         currentSummary = data.summary || null;
         currentMeta = path;
