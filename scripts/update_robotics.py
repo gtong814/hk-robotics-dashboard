@@ -7,7 +7,6 @@ import pandas as pd
 import pytz
 import yfinance as yf
 
-# 完整 43 檔機械人概念股清單（保留全部代碼、名稱、賽道與權重）
 CONSTITUENTS = [
     ("9880", "優必選", "本體", 6.0),
     ("2432", "越疆", "本體", 3.5),
@@ -57,7 +56,7 @@ CONSTITUENTS = [
 FLOW_SOURCES = [
     "https://gtong814.github.io/hk-breakout-resonance-dashboard/data/radar_flows.json",
     "https://gtong814.github.io/hk-ccass-dashboard2/data/latest.json",
-    "https://gtong814.github.io/hk-flow-dashboard/data/latest.json",
+    "https://gtong814.github.io/hk-flow-dashboard/quotes.json",
 ]
 
 FALLBACK_JSON_SOURCES = [
@@ -99,14 +98,20 @@ def _extract_flow(item: dict):
     f5 = None
     f20 = None
 
-    for k in ("southNet", "south_net", "northbound_net", "flow5", "flow_5"):
+    for k in ("north_flow_5d", "southNet", "south_net", "northbound_net", "flow5", "flow_5"):
         if k in item and item[k] is not None:
-            f5 = _to_millions(item[k]) if k in ("southNet", "south_net", "northbound_net") else _to_float(item[k])
+            if k in ("southNet", "south_net", "northbound_net"):
+                f5 = _to_millions(item[k])
+            else:
+                f5 = _to_float(item[k])
             break
 
-    for k in ("instNet", "inst_net", "institution_net", "flow20", "flow_20"):
+    for k in ("foreign_flow_5d", "instNet", "inst_net", "institution_net", "flow20", "flow_20"):
         if k in item and item[k] is not None:
-            f20 = _to_millions(item[k]) if k in ("instNet", "inst_net", "institution_net") else _to_float(item[k])
+            if k in ("instNet", "inst_net", "institution_net"):
+                f20 = _to_millions(item[k])
+            else:
+                f20 = _to_float(item[k])
             break
 
     return f5, f20
@@ -116,8 +121,13 @@ def _collect_records(data):
     records = []
     if isinstance(data, dict):
         for key in ("stocks", "rows", "data", "items", "constituents"):
-            if isinstance(data.get(key), list):
-                records.extend(data[key])
+            val = data.get(key)
+            if isinstance(val, list):
+                records.extend(val)
+            elif isinstance(val, dict):
+                for k, v in val.items():
+                    if isinstance(v, dict):
+                        records.append({"code": k, **v})
         if isinstance(data.get("flows"), dict):
             for k, v in data["flows"].items():
                 if isinstance(v, dict):
@@ -145,7 +155,13 @@ def fetch_flow_map() -> dict:
         for rec in _collect_records(data):
             if not isinstance(rec, dict):
                 continue
-            c4 = _norm4(rec.get("code_4") or rec.get("code_5") or rec.get("code") or rec.get("ticker") or rec.get("symbol"))
+            c4 = _norm4(
+                rec.get("code_4")
+                or rec.get("code_5")
+                or rec.get("code")
+                or rec.get("ticker")
+                or rec.get("symbol")
+            )
             if not c4:
                 continue
             f5, f20 = _extract_flow(rec)
@@ -154,7 +170,6 @@ def fetch_flow_map() -> dict:
                 "flow5": prev["flow5"] if prev["flow5"] is not None else f5,
                 "flow20": prev["flow20"] if prev["flow20"] is not None else f20,
             }
-
     return flow_map
 
 
@@ -208,8 +223,16 @@ def calc_stage2_vcp(close: pd.Series, high: pd.Series, low: pd.Series, vol: pd.S
     ma150 = float(close.rolling(150).mean().iloc[-1]) if len(close) >= 150 else None
     ma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else None
 
-    ma150_up = bool(ma150 is not None and len(close) >= 170 and close.rolling(150).mean().iloc[-1] > close.rolling(150).mean().iloc[-20])
-    ma200_up = bool(ma200 is not None and len(close) >= 220 and close.rolling(200).mean().iloc[-1] > close.rolling(200).mean().iloc[-20])
+    ma150_up = bool(
+        ma150 is not None
+        and len(close) >= 170
+        and close.rolling(150).mean().iloc[-1] > close.rolling(150).mean().iloc[-20]
+    )
+    ma200_up = bool(
+        ma200 is not None
+        and len(close) >= 220
+        and close.rolling(200).mean().iloc[-1] > close.rolling(200).mean().iloc[-20]
+    )
 
     win_52 = min(len(close), 252)
     low_52 = float(low.iloc[-win_52:].min())
