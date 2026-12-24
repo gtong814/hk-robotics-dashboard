@@ -28,12 +28,13 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run robotics data script
-        run: python scripts/build_robotics_data.py
+        run: python scripts/update_robotics.py
+
 
       - name: Commit and push updated JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json
+          git add data/robotics_dashboard.json
           git diff --cached --quiet || git commit -m "chore: update robotics dashboard data"
           git push
