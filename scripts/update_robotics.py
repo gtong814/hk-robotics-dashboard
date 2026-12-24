@@ -57,6 +57,7 @@ CONSTITUENTS = [
 FLOW_SOURCES = [
     "https://gtong814.github.io/hk-breakout-resonance-dashboard/data/radar_flows.json",
     "https://gtong814.github.io/hk-ccass-dashboard2/data/latest.json",
+    "https://gtong814.github.io/hk-flow-dashboard/data/latest.json",
 ]
 
 FALLBACK_JSON_SOURCES = [
@@ -150,9 +151,10 @@ def fetch_flow_map() -> dict:
             f5, f20 = _extract_flow(rec)
             prev = flow_map.get(c4, {"flow5": None, "flow20": None})
             flow_map[c4] = {
-                "flow5": f5 if f5 is not None else prev["flow5"],
-                "flow20": f20 if f20 is not None else prev["flow20"],
+                "flow5": prev["flow5"] if prev["flow5"] is not None else f5,
+                "flow20": prev["flow20"] if prev["flow20"] is not None else f20,
             }
+
     return flow_map
 
 
