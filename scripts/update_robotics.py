@@ -127,17 +127,23 @@ def calc_sata(close: pd.Series, vol: pd.Series):
     ma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else ma150
 
     score = 0.0
-    if last > ma20: score += 20
-    if last > ma50: score += 20
-    if last > ma150: score += 25
-    if last > ma200: score += 20
+    if last > ma20:
+        score += 20
+    if last > ma50:
+        score += 20
+    if last > ma150:
+        score += 25
+    if last > ma200:
+        score += 20
 
     chg_20d = ((last / float(close.iloc[-21])) - 1.0) * 100.0 if len(close) >= 21 else 0.0
     vol_ma20 = float(vol.rolling(20).mean().iloc[-1]) if len(vol) >= 20 else float(vol.iloc[-1])
     vol_ratio = (float(vol.iloc[-1]) / vol_ma20) if vol_ma20 > 0 else 1.0
 
-    if chg_20d > 0: score += 10
-    if vol_ratio >= 1.2: score += 5
+    if chg_20d > 0:
+        score += 10
+    if vol_ratio >= 1.2:
+        score += 5
 
     ma20_bias = ((last / ma20) - 1.0) * 100.0 if ma20 > 0 else 0.0
     high_20d = float(close.iloc[-21:-1].max()) if len(close) >= 22 else last
@@ -200,4 +206,51 @@ def main():
                 "chg_5d": round(chg_5d, 2) if chg_5d is not None else None,
                 "chg_20d": round(chg_20d, 2) if chg_20d is not None else None,
                 "ma20_bias": bias20,
-                "vol
+                "vol_ratio": vratio,
+                "sata_score": sata,
+                "flow5": pair["flow5"],
+                "flow20": pair["flow20"],
+                "breakout_20d": bo20,
+                "signal": signal,
+            })
+        except Exception as e:
+            print(f"[SKIP] {code_4}: {e}")
+
+    valid = len(rows)
+    above_ma20 = sum(1 for r in rows if (r["ma20_bias"] or 0) > 0)
+    bo_cnt = sum(1 for r in rows if r["breakout_20d"])
+    avg_sata = float(np.mean([r["sata_score"] for r in rows])) if valid else 0.0
+
+    def w_avg(key):
+        pairs = [(r[key], r["weight_pct"]) for r in rows if r[key] is not None]
+        if not pairs:
+            return None
+        w_sum = sum(w for _, w in pairs)
+        return round(sum(v * w for v, w in pairs) / w_sum, 2) if w_sum else None
+
+    payload = {
+        "as_of_constituents": now_hkt.strftime("%Y-%m-%d"),
+        "updated_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M:%S HKT"),
+        "flows_loaded": matched > 0,
+        "summary": {
+            "above_ma20_count": above_ma20,
+            "valid_stocks": valid,
+            "breadth_ma20_pct": round((above_ma20 / valid) * 100, 1) if valid else 0.0,
+            "breakout_20d_count": bo_cnt,
+            "avg_sata_score": round(avg_sata, 1),
+            "weighted_chg_1d": w_avg("chg_1d"),
+            "weighted_chg_5d": w_avg("chg_5d"),
+            "weighted_chg_20d": w_avg("chg_20d"),
+            "weighted_flow5": w_avg("flow5"),
+            "weighted_flow20": w_avg("flow20"),
+        },
+        "rows": rows,
+    }
+
+    with open("data/robotics_dashboard.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"Saved {valid} rows to data/robotics_dashboard.json (flows matched: {matched})")
+
+
+if __name__ == "__main__":
+    main()
