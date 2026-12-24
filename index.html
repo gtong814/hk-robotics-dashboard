@@ -25,7 +25,7 @@
       background: var(--bg);
       color: var(--text);
     }
-    .container { max-width: 1420px; margin: 0 auto; }
+    .container { max-width: 1480px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 16px; }
     h1 { margin: 0; font-size: 1.5rem; }
     .meta { color: var(--muted); font-size: 0.9rem; }
@@ -41,7 +41,7 @@
     button:hover { border-color: var(--accent); color: var(--accent); }
     .check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; cursor: pointer; }
     .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 1160px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1240px; }
     th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.9rem; white-space: nowrap; }
     th:nth-child(1), td:nth-child(1), th:nth-child(2), td:nth-child(2) { text-align: left; }
     th { background: #0b1220; color: var(--muted); cursor: pointer; user-select: none; }
@@ -117,6 +117,7 @@
             <th data-key="vol_ratio">量比</th>
             <th data-key="vcp_contraction_pct">VCP收縮(%)</th>
             <th data-key="sata_score">SATA</th>
+            <th data-key="rs_50d">RS50(%)</th>
             <th data-key="flow5">北水(M)</th>
             <th data-key="flow20">機構(M)</th>
             <th data-key="signal">訊號</th>
@@ -168,6 +169,7 @@
         weight_pct: r.weight_pct ?? null,
         close,
         ma20_bias: ma20Bias,
+        rs_50d: r.rs_50d ?? null,
         sata_score: r.sata_score ?? 0,
         flow5: r.flow5 ?? null,
         flow20: r.flow20 ?? null,
@@ -255,7 +257,7 @@
       document.getElementById("countText").textContent = `顯示 ${filtered.length} / ${allRows.length} 檔`;
       const tbody = document.getElementById("tbody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="14">${loadErrorMsg || (allRows.length ? "沒有符合目前篩選條件的成分股" : "尚無成分股資料")}</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="15">${loadErrorMsg || (allRows.length ? "沒有符合目前篩選條件的成分股" : "尚無成分股資料")}</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(r => `
@@ -271,6 +273,7 @@
           <td>${fmtNum(r.vol_ratio)}</td>
           <td>${r.vcp_contraction_pct == null ? "--" : `${fmtNum(r.vcp_contraction_pct, 1)}%`}</td>
           <td><b>${fmtNum(r.sata_score, 1)}</b></td>
+          <td>${fmtPct(r.rs_50d)}</td>
           <td>${fmtFlow(r.flow5)}</td>
           <td>${fmtFlow(r.flow20)}</td>
           <td><span class="tag sig-${r.signal}">${r.signal}</span></td>
