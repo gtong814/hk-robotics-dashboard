@@ -159,6 +159,31 @@ def fetch_fallback_stock_map() -> dict:
     return fallback
 
 
+def download_hk_history(c4: str):
+    candidates = [f"{c4.zfill(5)}.HK", f"{int(c4)}.HK"]
+    for ticker in candidates:
+        try:
+            df = yf.download(
+                ticker,
+                period="18mo",
+                interval="1d",
+                auto_adjust=True,
+                progress=False,
+                threads=False,
+                group_by="column",
+            )
+            if df is None or df.empty:
+                continue
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+            df = df.dropna(subset=["Close", "Volume"])
+            if len(df) >= 5:
+                return df, ticker
+        except Exception:
+            continue
+    return None, candidates[0]
+
+
 def calc_stage2_vcp(close: pd.Series, high: pd.Series, low: pd.Series, vol: pd.Series):
     last = float(close.iloc[-1])
     ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else last
@@ -253,29 +278,21 @@ def main():
     fallback_map = fetch_fallback_stock_map()
     rows = []
     matched = 0
+    yf_ok = 0
 
     for code_4, name, sector, weight in CONSTITUENTS:
         c4 = _norm4(code_4)
-        yf_ticker = f"{int(c4)}.HK"
         pair = flow_map.get(c4, {"flow5": None, "flow20": None})
         fb = fallback_map.get(c4, {})
 
-        # 若外部 Flow 來源未有該股，嘗試沿用 fallback 內已有數值
         f5 = pair["flow5"] if pair["flow5"] is not None else _to_float(fb.get("flow5"))
         f20 = pair["flow20"] if pair["flow20"] is not None else _to_float(fb.get("flow20"))
         if f5 is not None or f20 is not None:
             matched += 1
 
-        try:
-            df = yf.download(yf_ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
-            if df is None or df.empty:
-                raise ValueError("empty yfinance dataframe")
-            if isinstance(df.columns, pd.MultiIndex):
-                df.columns = df.columns.get_level_values(0)
-            df = df.dropna(subset=["Close", "Volume"])
-            if len(df) < 5:
-                raise ValueError("insufficient bars")
-
+        df, used_ticker = download_hk_history(c4)
+        if df is not None:
+            yf_ok += 1
             close = df["Close"].astype(float)
             high = df["High"].astype(float) if "High" in df else close
             low = df["Low"].astype(float) if "Low" in df else close
@@ -293,6 +310,7 @@ def main():
             rows.append({
                 "code_4": c4,
                 "code_5": c4.zfill(5),
+                "yf_ticker": used_ticker,
                 "name": name,
                 "sector": sector,
                 "weight_pct": weight,
@@ -311,12 +329,13 @@ def main():
                 "vcp_contraction_pct": vcp_pct,
                 "signal": signal,
             })
-        except Exception as e:
-            print(f"[FALLBACK] {c4} ({name}): {e}")
+        else:
+            print(f"[FALLBACK] {c4} ({name}): yfinance empty")
             close_fb = fb.get("close") if fb.get("close") is not None else fb.get("price")
             rows.append({
                 "code_4": c4,
                 "code_5": c4.zfill(5),
+                "yf_ticker": f"{c4.zfill(5)}.HK",
                 "name": name,
                 "sector": sector,
                 "weight_pct": weight,
@@ -374,7 +393,7 @@ def main():
 
     with open("data/robotics_dashboard.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"Saved {len(rows)} rows (valid={valid}, Stage2={stage2_cnt}, VCP={vcp_cnt}, flows matched={matched})")
+    print(f"Saved {len(rows)} rows (yf_ok={yf_ok}/43, valid={valid}, Stage2={stage2_cnt}, VCP={vcp_cnt}, flows matched={matched})")
 
 
 if __name__ == "__main__":
