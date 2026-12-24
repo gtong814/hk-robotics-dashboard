@@ -82,17 +82,32 @@ def _to_float(val):
         return None
 
 
+def _to_millions(val):
+    if val is None or val == "":
+        return None
+    try:
+        n = float(val)
+        if np.isnan(n) or np.isinf(n):
+            return None
+        return round(n / 1_000_000.0, 2)
+    except Exception:
+        return None
+
+
 def _extract_flow(item: dict):
     f5 = None
     f20 = None
-    for k in ("flow5", "flow_5", "net_flow_5d", "ccass_flow5", "flow_5d", "chg_flow5", "mainPct"):
+
+    for k in ("southNet", "south_net", "northbound_net", "flow5", "flow_5"):
         if k in item and item[k] is not None:
-            f5 = _to_float(item[k])
+            f5 = _to_millions(item[k]) if k in ("southNet", "south_net", "northbound_net") else _to_float(item[k])
             break
-    for k in ("flow20", "flow_20", "net_flow_20d", "ccass_flow20", "flow_20d", "chg_flow20", "cr10Chg"):
+
+    for k in ("instNet", "inst_net", "institution_net", "flow20", "flow_20"):
         if k in item and item[k] is not None:
-            f20 = _to_float(item[k])
+            f20 = _to_millions(item[k]) if k in ("instNet", "inst_net", "institution_net") else _to_float(item[k])
             break
+
     return f5, f20
 
 
