@@ -56,10 +56,10 @@
     .tag-s2 { background: rgba(34, 197, 94, 0.2); color: #4ade80; margin-left: 6px; }
     .tag-vcp { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; margin-left: 6px; }
     .tag-sec { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; margin-left: 6px; font-weight: 500; }
-    .sig-STRONG_BREAKOUT, .sig-放量強勢 { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
-    .sig-RESONANCE_BUY, .sig-多頭排列 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .sig-WATCH, .sig-短線轉強, .sig-震盪觀察 { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .sig-WEAK, .sig-弱勢整理 { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .sig-STRONG_BREAKOUT { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .sig-RESONANCE_BUY { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .sig-WATCH { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .sig-WEAK { background: rgba(239, 68, 68, 0.18); color: #f87171; }
     .empty-row td { text-align: center; color: var(--muted); padding: 24px; }
     a.code-link { color: var(--text); text-decoration: none; font-weight: 600; }
     a.code-link:hover { color: var(--accent); text-decoration: underline; }
@@ -79,7 +79,7 @@
       <div class="card"><div class="label">平均 SATA</div><div class="value" id="sataVal">--</div></div>
       <div class="card"><div class="label">加權 1 日 / 5 日</div><div class="value" id="w15Val">--</div></div>
       <div class="card"><div class="label">加權 20 日</div><div class="value" id="w20Val">--</div></div>
-      <div class="card"><div class="label">加權 Flow5 / 20</div><div class="value" id="flowVal">--</div></div>
+      <div class="card"><div class="label">加權 北水 / 機構 (M)</div><div class="value" id="flowVal">--</div></div>
     </section>
     <div class="toolbar">
       <input type="text" id="searchInput" placeholder="搜尋代號或名稱（如 1651、津上、優必選）..." />
@@ -90,16 +90,13 @@
         <option value="RESONANCE_BUY">RESONANCE_BUY（共振買點）</option>
         <option value="WATCH">WATCH（MA20 上觀察）</option>
         <option value="WEAK">WEAK（MA20 下偏弱）</option>
-        <option value="放量強勢">放量強勢</option>
-        <option value="多頭排列">多頭排列</option>
-        <option value="短線轉強">短線轉強</option>
-        <option value="震盪觀察">震盪觀察</option>
-        <option value="弱勢整理">弱勢整理</option>
       </select>
       <label class="check">最低 SATA <input type="number" id="minSata" min="0" max="100" step="1" value="0" /></label>
       <label class="check"><input type="checkbox" id="onlyBo" /> 只看 BO20</label>
       <label class="check"><input type="checkbox" id="onlyS2" /> 只看 Stage 2</label>
       <label class="check"><input type="checkbox" id="onlyVcp" /> 只看 VCP</label>
+      <label class="check"><input type="checkbox" id="onlySouth" /> 只看北水淨買</label>
+      <label class="check"><input type="checkbox" id="onlyBoth" /> 北水+機構同買</label>
       <button type="button" id="resetBtn">重置篩選</button>
       <button type="button" id="reloadBtn">重新載入</button>
       <span class="meta" id="countText">顯示 0 / 0 檔</span>
@@ -131,6 +128,14 @@
   </div>
   <script>
     let allRows = [], sortKey = "sata_score", sortAsc = false, loadErrorMsg = "", currentSummary = null;
+    const SIG_MAP = {
+      "放量強勢": "STRONG_BREAKOUT",
+      "多頭排列": "RESONANCE_BUY",
+      "短線轉強": "WATCH",
+      "震盪觀察": "WATCH",
+      "弱勢整理": "WEAK"
+    };
+    const normSig = (s) => SIG_MAP[s] || s || "WEAK";
     const fmtPct = (v) => {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
       const n = Number(v), cls = n > 0 ? "up" : n < 0 ? "down" : "", sign = n > 0 ? "+" : "";
@@ -169,7 +174,8 @@
         breakout_20d: Boolean(r.breakout_20d),
         stage2: Boolean(r.stage2),
         vcp: Boolean(r.vcp),
-        vcp_contraction_pct: r.vcp_contraction_pct ?? null
+        vcp_contraction_pct: r.vcp_contraction_pct ?? null,
+        signal: normSig(r.signal)
       };
     }
     function updateSortHeaders() {
@@ -204,6 +210,8 @@
       const avg1 = avgOf(filtered, "chg_1d");
       const avg5 = avgOf(filtered, "chg_5d");
       const avg20 = avgOf(filtered, "chg_20d");
+      const avgF5 = avgOf(filtered, "flow5");
+      const avgF20 = avgOf(filtered, "flow20");
       document.getElementById("breadthVal").textContent = valid ? `${above}/${valid} (${((above / valid) * 100).toFixed(1)}%)` : "--";
       document.getElementById("boVal").textContent = `${bo}`;
       document.getElementById("s2Val").textContent = `${s2}`;
@@ -211,7 +219,7 @@
       document.getElementById("sataVal").textContent = avgSata == null ? "--" : avgSata.toFixed(1);
       document.getElementById("w15Val").innerHTML = `${fmtPct(avg1)} / ${fmtPct(avg5)}`;
       document.getElementById("w20Val").innerHTML = fmtPct(avg20);
-      document.getElementById("flowVal").innerHTML = "--";
+      document.getElementById("flowVal").innerHTML = (avgF5 == null && avgF20 == null) ? "--" : `${fmtFlow(avgF5)} / ${fmtFlow(avgF20)}`;
     }
     function renderTable() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -221,12 +229,16 @@
       const onlyBo = document.getElementById("onlyBo").checked;
       const onlyS2 = document.getElementById("onlyS2").checked;
       const onlyVcp = document.getElementById("onlyVcp").checked;
+      const onlySouth = document.getElementById("onlySouth").checked;
+      const onlyBoth = document.getElementById("onlyBoth").checked;
       const filtered = allRows.filter(r =>
         (sec === "ALL" || (r.sector || "") === sec) &&
-        (sig === "ALL" || (r.signal || "WEAK") === sig) &&
+        (sig === "ALL" || r.signal === sig) &&
         (!onlyBo || Boolean(r.breakout_20d)) &&
         (!onlyS2 || Boolean(r.stage2)) &&
         (!onlyVcp || Boolean(r.vcp)) &&
+        (!onlySouth || (r.flow5 != null && Number(r.flow5) > 0)) &&
+        (!onlyBoth || (r.flow5 != null && Number(r.flow5) > 0 && r.flow20 != null && Number(r.flow20) > 0)) &&
         (Number(r.sata_score ?? 0) >= minSata) &&
         (!q || String(r.code_4 || "").toLowerCase().includes(q) || String(r.code_5 || "").toLowerCase().includes(q) || String(r.code || "").toLowerCase().includes(q) || String(r.name || "").toLowerCase().includes(q) || String(r.sector || "").toLowerCase().includes(q))
       );
@@ -261,7 +273,7 @@
           <td><b>${fmtNum(r.sata_score, 1)}</b></td>
           <td>${fmtFlow(r.flow5)}</td>
           <td>${fmtFlow(r.flow20)}</td>
-          <td><span class="tag sig-${r.signal || 'WEAK'}">${r.signal || 'WEAK'}</span></td>
+          <td><span class="tag sig-${r.signal}">${r.signal}</span></td>
         </tr>
       `).join("");
     }
@@ -287,7 +299,7 @@
 
         const updated = data.updated_at_hkt || data.updated_at || "--";
         const base = data.as_of_constituents || (allRows[0]?.date ?? "--");
-        const flowTag = data.flows_loaded ? "Flow: 已載入" : `來源: ${path.replace("./", "")}`;
+        const flowTag = data.flows_loaded ? "北水/機構: 已載入" : `來源: ${path.replace("./", "")}`;
         document.getElementById("metaText").textContent = `基準日：${base} ｜ 更新：${updated} ｜ ${flowTag}`;
         renderTable();
       } catch (err) {
@@ -306,7 +318,7 @@
         renderTable();
       });
     });
-    ["searchInput", "sectorFilter", "signalFilter", "minSata", "onlyBo", "onlyS2", "onlyVcp"].forEach(id => {
+    ["searchInput", "sectorFilter", "signalFilter", "minSata", "onlyBo", "onlyS2", "onlyVcp", "onlySouth", "onlyBoth"].forEach(id => {
       document.getElementById(id).addEventListener(id === "searchInput" ? "input" : "change", renderTable);
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
@@ -317,6 +329,8 @@
       document.getElementById("onlyBo").checked = false;
       document.getElementById("onlyS2").checked = false;
       document.getElementById("onlyVcp").checked = false;
+      document.getElementById("onlySouth").checked = false;
+      document.getElementById("onlyBoth").checked = false;
       renderTable();
     });
     document.getElementById("reloadBtn").addEventListener("click", loadData);
